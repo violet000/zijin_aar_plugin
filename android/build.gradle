@@ -1,0 +1,157 @@
+group 'com.zijin.zijin_aar_plugin'
+version '1.0-SNAPSHOT'
+
+buildscript {
+    ext.kotlin_version = '1.7.10'
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:7.2.0'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        flatDir {
+            dirs 'libs'
+        }
+    }
+}
+
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+apply plugin: 'maven-publish'
+
+android {
+    namespace 'com.zijin.zijin_aar_plugin'
+    compileSdkVersion 35
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        jvmTarget = '11'
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+    }
+
+    defaultConfig {
+        minSdkVersion 26
+        multiDexEnabled true
+        
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a'
+        }
+    }
+
+    aaptOptions {
+        cruncherEnabled = false
+        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        noCompress 'tflite'
+        noCompress 'lite'
+    }
+
+    packagingOptions {
+        pickFirst '**/libc++_shared.so'
+        pickFirst '**/libjsc.so'
+        pickFirst '**/libBaiduMapSDK_Location_All.so'
+        pickFirst '**/libBaiduMapSDK_Location.so'
+        exclude 'META-INF/DEPENDENCIES'
+        exclude 'META-INF/LICENSE'
+        exclude 'META-INF/LICENSE.txt'
+        exclude 'META-INF/license.txt'
+        exclude 'META-INF/NOTICE'
+        exclude 'META-INF/NOTICE.txt'
+        exclude 'META-INF/notice.txt'
+        exclude 'META-INF/ASL2.0'
+        exclude 'META-INF/*.kotlin_module'
+        doNotStrip "*/armeabi-v7a/*.so"
+        doNotStrip "*/arm64-v8a/*.so"
+    }
+
+    repositories {
+        flatDir {
+            dirs 'libs'
+        }
+    }
+}
+
+dependencies {
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+    implementation fileTree(dir: 'libs', include: ['*.aar', '*.jar'])
+    implementation 'androidx.core:core:1.12.0'
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.multidex:multidex:2.0.1'
+}
+
+// Maven 发布配置
+afterEvaluate {
+    publishing {
+        publications {
+            release(MavenPublication) {
+                from components.release
+                
+                groupId = 'com.zijin.zijin_aar_plugin'
+                artifactId = 'zijin_aar_plugin'
+                version = project.version
+                
+                // 可选：添加源码和 JavaDoc
+                // artifact androidSourcesJar
+                // artifact androidJavadocsJar
+            }
+        }
+        
+        repositories {
+            maven {
+                // 自定义 Maven 仓库配置
+                // 方式1: 使用 gradle.properties 中的配置（推荐）
+                def repoUrl = project.findProperty('MAVEN_REPO_URL') ?: ''
+                def repoUsername = project.findProperty('MAVEN_REPO_USERNAME') ?: ''
+                def repoPassword = project.findProperty('MAVEN_REPO_PASSWORD') ?: ''
+                
+                if (repoUrl) {
+                    url = repoUrl
+                    credentials {
+                        username = repoUsername
+                        password = repoPassword
+                    }
+                } else {
+                    // 方式2: 直接配置（示例）
+                    // url = 'https://your-maven-repo.com/repository/releases/'
+                    // credentials {
+                    //     username = 'your-username'
+                    //     password = 'your-password'
+                    // }
+                    
+                    // 方式3: 本地仓库（用于测试）
+                    // url = uri("${project.buildDir}/repo")
+                }
+            }
+        }
+    }
+}
+
+// 可选：生成源码 JAR 任务
+task androidSourcesJar(type: Jar) {
+    archiveClassifier.set('sources')
+    from android.sourceSets.main.java.srcDirs
+}
+
+// 可选：生成 JavaDoc JAR 任务（需要配置 Dokka 插件）
+// task androidJavadocsJar(type: Jar, dependsOn: dokkaJavadoc) {
+//     archiveClassifier.set('javadoc')
+//     from dokkaJavadoc.outputDirectory
+// }

@@ -1,0 +1,18 @@
+# Maven 仓库发布配置示例
+# 复制此文件为 gradle.properties 并填入实际的仓库信息
+
+# Maven 仓库 URL（必需）
+# 示例：
+# MAVEN_REPO_URL=https://your-maven-repo.com/repository/releases/
+# MAVEN_REPO_URL=https://nexus.example.com/repository/maven-releases/
+# MAVEN_REPO_URL=file:///path/to/local/repo
+
+# Maven 仓库用户名（如果仓库需要认证）
+# MAVEN_REPO_USERNAME=your-username
+
+# Maven 仓库密码（如果仓库需要认证）
+# MAVEN_REPO_PASSWORD=your-password
+
+# 注意：gradle.properties 文件通常会被 Git 忽略，以保护敏感信息
+# 如果需要版本控制，可以使用 gradle.properties.template 作为模板
+
